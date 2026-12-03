@@ -1,0 +1,129 @@
+name: Xibalba - Cliente Windows
+
+# Compila el cliente de Xibalba-OT para Windows y lo deja como un .zip listo
+# para descargar (pestaña Actions > esta ejecución > Artifacts).
+# Se lanza a mano (Run workflow) o al subir cambios a la rama xibalba.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - xibalba
+    paths:
+      - "src/**"
+      - "data/**"
+      - "modules/**"
+      - "mods/**"
+      - "init.lua"
+      - "otclientrc.lua"
+      - "vcpkg.json"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - ".github/workflows/xibalba-windows.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: xibalba-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Compilar cliente (Windows x64)
+    runs-on: windows-2025-vs2026
+    env:
+      VCPKG_BINARY_SOURCES: "clear;nuget,https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json,readwrite;nugettimeout,600"
+      VCPKG_NUGET_API_KEY: ${{ github.token }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      SCCACHE_DIR: ${{ github.workspace }}\.sccache
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Export GitHub Actions cache environment variables
+        uses: actions/github-script@v9
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+
+      - name: Get vcpkg baseline
+        shell: pwsh
+        run: |
+          $json = Get-Content vcpkg.json -Raw | ConvertFrom-Json
+          "VCPKG_GIT_COMMIT_ID=$($json.'builtin-baseline')" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Remove Windows pre-installed MySQL
+        shell: pwsh
+        run: Remove-Item -Recurse -Force C:\mysql* -ErrorAction SilentlyContinue
+
+      - name: Prepare sccache directory
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path $env:SCCACHE_DIR | Out-Null
+
+      - name: CCache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          max-size: "1G"
+          variant: "sccache"
+          key: ccache-xibalba-windows
+          restore-keys: |
+            ccache-xibalba-windows
+            ccache-windows
+
+      - name: Setup NuGet source for GitHub Packages
+        shell: pwsh
+        env:
+          NUGET_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          $feed = "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          $nuget = (Get-Command nuget.exe -ErrorAction SilentlyContinue).Source
+          if (-not $nuget) { throw "nuget.exe not found in PATH" }
+          & $nuget sources remove -Name "GitHubPackages" 2>&1 | Out-Null
+          & $nuget sources add -Name "GitHubPackages" -Source $feed -UserName "${{ github.repository_owner }}" -Password "$env:NUGET_AUTH_TOKEN" -StorePasswordInClearText
+          & $nuget setapikey "$env:NUGET_AUTH_TOKEN" -Source $feed
+
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitURL: "https://github.com/microsoft/vcpkg.git"
+          vcpkgGitCommitId: ${{ env.VCPKG_GIT_COMMIT_ID }}
+
+      - name: Run CMake
+        uses: lukka/run-cmake@v10
+        with:
+          configurePreset: windows-release
+          buildPreset: windows-release
+          configurePresetAdditionalArgs: "['-DTOGGLE_BIN_FOLDER=ON', '-DOPTIONS_ENABLE_IPO=OFF', '-DOTCLIENT_BUILD_TESTS=OFF']"
+
+      - name: Armar carpeta del cliente
+        shell: pwsh
+        run: |
+          $out = "dist/Xibalba-OT"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $exe = Get-ChildItem -Path build/windows-release/bin -Filter *.exe | Select-Object -First 1
+          if (-not $exe) { throw "No se encontró el .exe en build/windows-release/bin" }
+          Copy-Item $exe.FullName (Join-Path $out "Xibalba-OT.exe")
+          Get-ChildItem -Path build/windows-release/bin -Filter *.dll | ForEach-Object { Copy-Item $_.FullName $out }
+          foreach ($f in @("init.lua", "otclientrc.lua", "cacert.pem", "config.ini")) {
+            if (Test-Path $f) { Copy-Item $f $out }
+          }
+          foreach ($d in @("data", "modules", "mods")) {
+            if (Test-Path $d) { Copy-Item $d (Join-Path $out $d) -Recurse }
+          }
+          @(
+            "Xibalba-OT - cliente de pruebas",
+            "",
+            "1. Abre Xibalba-OT.exe. La primera vez descarga los graficos del juego (tarda unos minutos).",
+            "2. En el servidor elige http://127.0.0.1:8088/login para jugar en tu PC.",
+            "3. El Codice de Xibalba se agrega con local/instalar-cliente.ps1 del repo privado."
+          ) | Out-File -Encoding utf8 (Join-Path $out "LEEME.txt")
+
+      - name: Subir el cliente
+        uses: actions/upload-artifact@v7
+        with:
+          name: Xibalba-OT-Windows
+          path: dist/
+          retention-days: 30
