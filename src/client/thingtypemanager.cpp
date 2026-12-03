@@ -465,6 +465,22 @@ const RaceType& ThingTypeManager::getRaceData(uint32_t raceId)
     return emptyRaceType;
 }
 
+void ThingTypeManager::addRace(const uint32_t raceId, const std::string& name, const uint16_t lookType, const bool boss)
+{
+    if (raceId == 0) {
+        return;
+    }
+
+    std::erase_if(m_monsterRaces, [raceId](const RaceType& race) { return race.raceId == raceId; });
+
+    RaceType race;
+    race.raceId = raceId;
+    race.name = name;
+    race.boss = boss;
+    race.outfit.setId(lookType);
+    m_monsterRaces.emplace_back(std::move(race));
+}
+
 RaceList ThingTypeManager::getRacesByName(const std::string& searchString)
 {
     RaceList result;

@@ -69,6 +69,8 @@ public:
     std::string getProficienciesFile();
 
     const RaceType& getRaceData(uint32_t raceId);
+    // Registra (o reemplaza) una raza que no viene en staticdata: criaturas propias del servidor
+    void addRace(uint32_t raceId, const std::string& name, uint16_t lookType, bool boss);
     const RaceList& getAllRaces() const { return m_monsterRaces; }
     RaceList getRacesByName(const std::string& searchString);
 
