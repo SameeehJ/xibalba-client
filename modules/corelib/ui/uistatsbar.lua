@@ -127,25 +127,19 @@ function UIStatsBar:setValue(value, total)
     -- Bar color
     local percent = (value * 100) / total
     if self.statsType == 'health' then
-        if percent >= 100 then
-            self.bar:setImageSource('/images/bars/' ..
-                self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_100')
-        elseif percent >= 95 then
-            self.bar:setImageSource('/images/bars/' ..
-                self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_95')
-        elseif percent >= 60 then
-            self.bar:setImageSource('/images/bars/' ..
-                self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_60')
-        elseif percent >= 30 then
-            self.bar:setImageSource('/images/bars/' ..
-                self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_30')
-        elseif percent >= 10 then
-            self.bar:setImageSource('/images/bars/' ..
-                self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_10')
+        -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+        local fase
+        if percent > 50 then
+            fase = '100'
+        elseif percent > 25 then
+            fase = '60'
+        elseif percent > 10 then
+            fase = '30'
         else
-            self.bar:setImageSource('/images/bars/' ..
-                self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_4')
+            fase = '4'
         end
+        self.bar:setImageSource('/images/bars/' ..
+            self.statsOrientation .. '_health_progressbar_' .. self.statsSize .. '_' .. fase)
     elseif self.statsType == 'mana' then
         self.bar:setImageSource('/images/bars/' .. self.statsOrientation .. '_mana_progressbar_' .. self.statsSize)
     elseif self.statsType == 'manashield' then
