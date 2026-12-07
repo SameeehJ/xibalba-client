@@ -861,12 +861,13 @@ void Creature::terminateWalk()
 
 void Creature::setHealthPercent(const uint8_t healthPercent)
 {
-    // Xibalba: colores como en Tibia: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+    // Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+    // (mismos colores que las imagenes de la barra de vida de arriba, uistatsbar.lua)
     static constexpr Color
-        COLOR_VERDE(0x00, 0xBC, 0x00),
-        COLOR_AMARILLO(0xC8, 0xC8, 0x00),
-        COLOR_ROJO(0xBF, 0x0A, 0x0A),
-        COLOR_ROJO_OSCURO(0x6E, 0x05, 0x05);
+        COLOR_VERDE(0x00, 0xAF, 0x00),
+        COLOR_AMARILLO(0xB8, 0x8C, 0x08),
+        COLOR_ROJO(0xAF, 0x2C, 0x2C),
+        COLOR_ROJO_OSCURO(0x57, 0x00, 0x00);
 
     if (m_healthPercent == healthPercent) return;
 

@@ -18,10 +18,10 @@ local CreatureButtonColors = {
 
 -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
 local LifeBarColors = { -- Must be sorted by percentAbove
-    { percentAbove = 50, color = '#00BC00' },
-    { percentAbove = 25, color = '#C8C800' },
-    { percentAbove = 10, color = '#BF0A0A' },
-    { percentAbove = -1, color = '#6E0505' },
+    { percentAbove = 50, color = '#00AF00' },
+    { percentAbove = 25, color = '#B88C08' },
+    { percentAbove = 10, color = '#AF2C2C' },
+    { percentAbove = -1, color = '#570000' },
 }
 
 function UICreatureButton.create()

@@ -244,13 +244,13 @@ function whenHealthChange()
 
         -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
         if healthPercent > 50 then
-            healthCircleFront:setImageColor('#00BC00')
+            healthCircleFront:setImageColor('#00AF00')
         elseif healthPercent > 25 then
-            healthCircleFront:setImageColor('#C8C800')
+            healthCircleFront:setImageColor('#B88C08')
         elseif healthPercent > 10 then
-            healthCircleFront:setImageColor('#BF0A0A')
+            healthCircleFront:setImageColor('#AF2C2C')
         else
-            healthCircleFront:setImageColor('#6E0505')
+            healthCircleFront:setImageColor('#570000')
         end
     end
 end

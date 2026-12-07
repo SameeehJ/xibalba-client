@@ -34,13 +34,13 @@ local function onHealthPercentChange(creature, healthPercent, oldHealthPercent)
 
     -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
     if healthPercent > 50 then
-        color = '#00BC00'
+        color = '#00AF00'
     elseif healthPercent > 25 then
-        color = '#C8C800'
+        color = '#B88C08'
     elseif healthPercent > 10 then
-        color = '#BF0A0A'
+        color = '#AF2C2C'
     else
-        color = '#6E0505'
+        color = '#570000'
     end
 
     widget.name:setColor(color)

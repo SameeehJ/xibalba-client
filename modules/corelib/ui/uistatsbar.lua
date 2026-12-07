@@ -127,13 +127,16 @@ function UIStatsBar:setValue(value, total)
     -- Bar color
     local percent = (value * 100) / total
     if self.statsType == 'health' then
-        -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+        -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%.
+        -- Porcentaje redondeado hacia arriba, como el que manda el servidor para la barra
+        -- sobre el personaje: asi las dos cambian de color al mismo tiempo.
+        local pct = math.ceil(percent - 1e-9)
         local fase
-        if percent > 50 then
+        if pct > 50 then
             fase = '100'
-        elseif percent > 25 then
+        elseif pct > 25 then
             fase = '60'
-        elseif percent > 10 then
+        elseif pct > 10 then
             fase = '30'
         else
             fase = '4'
