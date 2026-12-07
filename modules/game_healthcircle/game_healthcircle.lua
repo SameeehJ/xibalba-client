@@ -242,18 +242,15 @@ function whenHealthChange()
             height = yhppc
         })
 
-        if healthPercent > 92 then
+        -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+        if healthPercent > 50 then
             healthCircleFront:setImageColor('#00BC00')
-        elseif healthPercent > 60 then
-            healthCircleFront:setImageColor('#50A150')
-        elseif healthPercent > 30 then
-            healthCircleFront:setImageColor('#A1A100')
-        elseif healthPercent > 8 then
+        elseif healthPercent > 25 then
+            healthCircleFront:setImageColor('#C8C800')
+        elseif healthPercent > 10 then
             healthCircleFront:setImageColor('#BF0A0A')
-        elseif healthPercent > 3 then
-            healthCircleFront:setImageColor('#910F0F')
         else
-            healthCircleFront:setImageColor('#850C0C')
+            healthCircleFront:setImageColor('#6E0505')
         end
     end
 end

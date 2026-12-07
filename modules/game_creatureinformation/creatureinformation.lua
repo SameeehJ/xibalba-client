@@ -32,18 +32,15 @@ local function onHealthPercentChange(creature, healthPercent, oldHealthPercent)
     local widget = creature:getWidgetInformation()
     local color = nil
 
-    if healthPercent > 92 then
-        color = '#00BC00';
-    elseif healthPercent > 60 then
-        color = '#50A150';
-    elseif healthPercent > 30 then
-        color = '#A1A100';
-    elseif healthPercent > 8 then
-        color = '#BF0A0A';
-    elseif healthPercent > 3 then
-        color = '#910F0F';
+    -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+    if healthPercent > 50 then
+        color = '#00BC00'
+    elseif healthPercent > 25 then
+        color = '#C8C800'
+    elseif healthPercent > 10 then
+        color = '#BF0A0A'
     else
-        color = '#850C0F'
+        color = '#6E0505'
     end
 
     widget.name:setColor(color)

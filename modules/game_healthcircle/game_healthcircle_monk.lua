@@ -166,16 +166,15 @@ function whenMonkHealthChange()
         width = monkImageSizeThin,
         height = restYhppc
     })
-    if healthPercent > 92 then
+    -- Xibalba: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
+    if healthPercent > 50 then
         monkHealthCircle:setImageColor('#00BC00')
-    elseif healthPercent > 60 then
-        monkHealthCircle:setImageColor('#50A150')
-    elseif healthPercent > 30 then
-        monkHealthCircle:setImageColor('#A1A100')
-    elseif healthPercent > 8 then
+    elseif healthPercent > 25 then
+        monkHealthCircle:setImageColor('#C8C800')
+    elseif healthPercent > 10 then
         monkHealthCircle:setImageColor('#BF0A0A')
     else
-        monkHealthCircle:setImageColor('#910F0F')
+        monkHealthCircle:setImageColor('#6E0505')
     end
 end
 

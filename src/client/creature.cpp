@@ -861,28 +861,23 @@ void Creature::terminateWalk()
 
 void Creature::setHealthPercent(const uint8_t healthPercent)
 {
+    // Xibalba: colores como en Tibia: verde > 50%, amarillo hasta 50%, rojo hasta 25%, rojo oscuro hasta 10%
     static constexpr Color
-        COLOR1(0x00, 0xBC, 0x00),
-        COLOR2(0x50, 0xA1, 0x50),
-        COLOR3(0xA1, 0xA1, 0x00),
-        COLOR4(0xBF, 0x0A, 0x0A),
-        COLOR5(0x91, 0x0F, 0x0F),
-        COLOR6(0x85, 0x0C, 0x0C);
+        COLOR_VERDE(0x00, 0xBC, 0x00),
+        COLOR_AMARILLO(0xC8, 0xC8, 0x00),
+        COLOR_ROJO(0xBF, 0x0A, 0x0A),
+        COLOR_ROJO_OSCURO(0x6E, 0x05, 0x05);
 
     if (m_healthPercent == healthPercent) return;
 
-    if (healthPercent > 92)
-        m_informationColor = COLOR1;
-    else if (healthPercent > 60)
-        m_informationColor = COLOR2;
-    else if (healthPercent > 30)
-        m_informationColor = COLOR3;
-    else if (healthPercent > 8)
-        m_informationColor = COLOR4;
-    else if (healthPercent > 3)
-        m_informationColor = COLOR5;
+    if (healthPercent > 50)
+        m_informationColor = COLOR_VERDE;
+    else if (healthPercent > 25)
+        m_informationColor = COLOR_AMARILLO;
+    else if (healthPercent > 10)
+        m_informationColor = COLOR_ROJO;
     else
-        m_informationColor = COLOR6;
+        m_informationColor = COLOR_ROJO_OSCURO;
 
     const uint8_t oldHealthPercent = m_healthPercent;
     m_healthPercent = healthPercent;
